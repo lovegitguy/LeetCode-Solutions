@@ -1,89 +1,60 @@
-# LeetCode 168 – Excel Sheet Column Title
+# LeetCode 3842 – Toggle Light Bulbs
 
 ## Problem Statement
 
-Given an integer `columnNumber`, return its corresponding Excel column title.
+Given an array `bulbs`, where each integer represents a bulb that needs to be toggled, return the bulbs that remain ON after processing all toggles.
 
-Excel columns follow an alphabetical numbering system:
+Each occurrence toggles the corresponding bulb:
 
-| Number | Column Title |
-|---:|:---|
-| 1 | A |
-| 2 | B |
-| 3 | C |
-| ... | ... |
-| 26 | Z |
-| 27 | AA |
-| 28 | AB |
-| 29 | AC |
-| ... | ... |
-| 52 | AZ |
-| 53 | BA |
+- Even number of toggles → OFF.
+- Odd number of toggles → ON.
 
-The task is to convert a positive integer into its corresponding Excel column title.
+Return the resulting bulb numbers in ascending order.
 
-## Approach: Recursion with Base-26 Conversion
+## Approach: Frequency Counting Using Map
 
 ### Intuition
 
-This problem resembles converting a decimal number into another base, but there is one important difference.
+A bulb's final state depends on how many times it appears in the input array.
 
-In a normal base-26 system, digits range from `0` to `25`.
+We use a `map<int, int>` to count the frequency of each bulb.
 
-However, Excel column titles use letters from `A` to `Z`, representing values from `1` to `26`.
+Since `map` automatically stores keys in ascending order, we don't need to sort the result separately.
 
-Therefore, we cannot directly apply the usual base-conversion formula.
-
-We need to subtract `1` from the number before calculating the remainder and quotient.
-
-## Code
+### Code
 
 ```cpp
 class Solution {
 public:
-    string convertToTitle(int n) {
-        return n == 0
-            ? ""
-            : convertToTitle((n - 1) / 26) +
-              (char)('A' + ((n - 1) % 26));
+    vector<int> toggleLightBulbs(vector<int>& bulbs) {
+        map<int, int> frequency;
+        vector<int> answer;
+
+        for(int i = 0; i < bulbs.size(); i++){
+            frequency[bulbs[i]]++;
+        }
+
+        for(auto it = frequency.begin(); it != frequency.end(); it++){
+            if(it->second % 2 != 0){
+                answer.push_back(it->first);
+            }
+        }
+
+        return answer;
     }
 };
 ```
 
 ## Complexity Analysis
 
-Let `n` be the input column number.
+Let `n` be the number of elements and `k` be the number of distinct bulbs.
 
-**Time Complexity: O(log₂₆ n)**
-
-Each recursive call divides the input by approximately 26.
-
-Therefore, the number of recursive calls is logarithmic with base 26.
-
-**Space Complexity: O(log₂₆ n)**
-
-The recursion call stack stores one frame for each recursive call.
-
-The maximum recursion depth is proportional to the number of base-26 digits.
+- **Time Complexity:** O(n log k) – Counting frequencies using a map takes O(log k) per insertion, followed by O(k) iteration.
+- **Space Complexity:** O(k) – The map stores at most `k` distinct bulbs.
 
 ## Key Takeaways
 
-1. Excel column numbering is a modified base-26 numbering system.
-2. Unlike conventional base conversion, Excel uses values from 1 to 26 instead of 0 to 25.
-3. Subtracting 1 before division and modulo handles the absence of a zero-valued digit.
-4. Recursion processes higher-order characters before appending the current character.
-5. Understanding the numbering system is more important than memorizing the recursive formula.
-
-## Important Concept
-
-The general base-conversion formula usually assumes that digits start from zero.
-
-Excel column numbering starts from one, which is why the adjustment:
-
-```cpp
-n - 1
-```
-
-is essential.
-
-This is the key mathematical insight behind the solution.
+1. Two toggles cancel each other out.
+2. Only bulbs with odd frequencies remain ON.
+3. C++ `map` maintains keys in ascending order.
+4. Frequency counting avoids explicitly simulating every toggle.
